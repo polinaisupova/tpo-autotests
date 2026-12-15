@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Обратная связь</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f2f4f7; display: flex; justify-content: center; padding: 30px 0; margin: 0; }
+  .card { background: #fff; width: 460px; padding: 26px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+  h1 { font-size: 22px; margin: 0 0 16px; color: #243b55; }
+  label { display: block; margin-top: 12px; font-size: 14px; color: #333; }
+  .req { color: #d32f2f; }
+  input[type=text], input[type=email], input[type=tel], select, textarea {
+    width: 100%; box-sizing: border-box; padding: 8px; font-size: 15px; border: 1px solid #c4cbd4; border-radius: 6px; margin-top: 4px; }
+  textarea { height: 90px; resize: vertical; }
+  .invalid { border-color: #d32f2f !important; }
+  .field-error { color: #d32f2f; font-size: 12px; min-height: 14px; margin-top: 2px; }
+  .consent { display: flex; gap: 6px; align-items: center; margin-top: 12px; font-size: 14px; }
+  button { margin-top: 16px; padding: 10px 20px; font-size: 15px; background: #2e7d32; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+  #success-message { display: none; background: #e8f5e9; color: #1b5e20; padding: 12px; border-radius: 6px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Форма обратной связи</h1>
+  <form id="contact-form" novalidate>
+    <label for="name">Имя <span class="req">*</span></label>
+    <input id="name" name="name" type="text" maxlength="60">
+    <div class="field-error" id="name-error"></div>
+
+    <label for="email">E-mail <span class="req">*</span></label>
+    <input id="email" name="email" type="email" maxlength="100">
+    <div class="field-error" id="email-error"></div>
+
+    <label for="phone">Телефон</label>
+    <input id="phone" name="phone" type="tel" placeholder="+79991234567">
+    <div class="field-error" id="phone-error"></div>
+
+    <label for="topic">Тема обращения <span class="req">*</span></label>
+    <select id="topic" name="topic">
+      <option value="">— выберите тему —</option>
+      <option value="question">Вопрос</option>
+      <option value="order">Заказ</option>
+      <option value="complaint">Жалоба</option>
+      <option value="other">Другое</option>
+    </select>
+    <div class="field-error" id="topic-error"></div>
+
+    <label for="message">Сообщение <span class="req">*</span></label>
+    <textarea id="message" name="message" maxlength="1000"></textarea>
+    <div class="field-error" id="message-error"></div>
+
+    <label class="consent"><input id="consent" name="consent" type="checkbox"> Согласен(на) на обработку персональных данных <span class="req">*</span></label>
+    <div class="field-error" id="consent-error"></div>
+
+    <button id="submit" type="submit">Отправить</button>
+  </form>
+  <div id="success-message" role="status"></div>
+</div>
+<script>
+  const rules = {
+    name:    v => !v.trim() ? 'Обязательное поле' :
+                  !/^[A-Za-zА-Яа-яЁё\- ]{2,60}$/.test(v.trim()) ? 'Имя: от 2 до 60 букв' : '',
+    email:   v => !v.trim() ? 'Обязательное поле' :
+                  !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? 'Некорректный e-mail' : '',
+    phone:   v => v.trim() && !/^\+7\d{10}$/.test(v.trim()) ? 'Телефон в формате +7XXXXXXXXXX' : '',
+    topic:   v => !v ? 'Выберите тему обращения' : '',
+    message: v => !v.trim() ? 'Обязательное поле' :
+                  v.trim().length < 10 ? 'Сообщение должно содержать не менее 10 символов' : '',
+  };
+
+  document.getElementById('contact-form').addEventListener('submit', e => {
+    e.preventDefault();
+    let ok = true;
+    for (const [field, check] of Object.entries(rules)) {
+      const el = document.getElementById(field);
+      const msg = check(el.value);
+      document.getElementById(field + '-error').textContent = msg;
+      el.classList.toggle('invalid', !!msg);
+      if (msg) ok = false;
+    }
+    const consent = document.getElementById('consent').checked;
+    document.getElementById('consent-error').textContent = consent ? '' : 'Необходимо согласие на обработку данных';
+    if (!consent) ok = false;
+
+    const success = document.getElementById('success-message');
+    if (ok) {
+      const name = document.getElementById('name').value.trim();
+      success.textContent = `Спасибо, ${name}! Ваше сообщение отправлено.`;
+      success.style.display = 'block';
+      e.target.reset();
+    } else {
+      success.style.display = 'none';
+    }
+  });
+</script>
+</body>
+</html>
